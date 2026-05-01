@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jorge Alejandro — Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black:   #080808;
+  --dark:    #0e0e0e;
+  --card:    #111111;
+  --border:  rgba(255,255,255,0.06);
+  --gold:    #c9a84c;
+  --gold2:   #e8c97a;
+  --cream:   #f5f0e8;
+  --muted:   rgba(245,240,232,0.35);
+  --faint:   rgba(245,240,232,0.08);
+  --serif:   'Cormorant Garamond', Georgia, serif;
+  --sans:    'Josefin Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--black);
+  color: var(--cream);
+  overflow-x: hidden;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+/* ── Cursor ── */
+#cur { position:fixed; width:8px; height:8px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .2s,height .2s,background .2s; }
+#cur-r { position:fixed; width:32px; height:32px; border:1px solid var(--gold); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:all .12s ease-out; opacity:.4; }
+body:hover #cur { opacity:1; }
+
+/* ── Grain ── */
+.grain {
+  position:fixed; inset:0; pointer-events:none; z-index:9990; opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ── Divider ── */
+.rule { width:100%; height:1px; background:var(--border); }
+.rule-gold { width:60px; height:1px; background:var(--gold); }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:2rem 5rem;
+  background:linear-gradient(to bottom, rgba(8,8,8,.95) 0%, transparent 100%);
+  transition:background .4s;
+}
+nav.scrolled { background:rgba(8,8,8,.98); border-bottom:1px solid var(--border); }
+.nav-logo {
+  font-family:var(--serif);
+  font-size:1.4rem;
+  font-weight:300;
+  letter-spacing:.15em;
+  color:var(--cream);
+}
+.nav-logo em { color:var(--gold); font-style:normal; }
+.nav-links { display:flex; gap:3rem; list-style:none; }
+.nav-links a {
+  font-size:.65rem; font-weight:200; letter-spacing:.25em;
+  text-transform:uppercase; color:var(--muted); text-decoration:none;
+  position:relative; transition:color .3s;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0;
+  width:0; height:1px; background:var(--gold); transition:width .3s;
+}
+.nav-links a:hover { color:var(--gold); }
+.nav-links a:hover::after { width:100%; }
+.nav-badge {
+  display:flex; align-items:center; gap:.5rem;
+  font-size:.6rem; font-weight:200; letter-spacing:.2em;
+  color:var(--gold); text-transform:uppercase;
+}
+.dot-live { width:5px; height:5px; background:var(--gold); border-radius:50%; animation:livepulse 2.5s ease-in-out infinite; }
+@keyframes livepulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(201,168,76,.4)} 50%{opacity:.5;box-shadow:0 0 0 6px rgba(201,168,76,0)} }
+
+/* ── HERO ── */
+.hero {
+  min-height:100vh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:0 5rem 6rem;
+  position:relative; overflow:hidden;
+}
+
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 65% 40%, rgba(201,168,76,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 70% at 10% 80%, rgba(201,168,76,.03) 0%, transparent 50%);
+}
+
+/* Elegant line art background */
+.hero-lines {
+  position:absolute; inset:0; overflow:hidden; opacity:.12;
+}
+.hero-lines svg { width:100%; height:100%; }
+
+.hero-eyebrow {
+  display:flex; align-items:center; gap:1.5rem;
+  margin-bottom:2.5rem;
+  opacity:0; animation:riseIn .9s .3s forwards;
+}
+.hero-eyebrow span {
+  font-size:.6rem; font-weight:200; letter-spacing:.3em;
+  text-transform:uppercase; color:var(--gold);
+}
+.hero-h1 {
+  font-family:var(--serif);
+  font-size:clamp(4.5rem, 11vw, 10rem);
+  font-weight:300;
+  line-height:.92;
+  letter-spacing:-.01em;
+  margin-bottom:1rem;
+  opacity:0; animation:riseIn .9s .5s forwards;
+}
+.hero-h1 .italic { font-style:italic; color:var(--gold); }
+.hero-h1 .light { color:var(--muted); font-weight:300; }
+
+.hero-sub-row {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-top:3rem;
+  opacity:0; animation:riseIn .9s .8s forwards;
+}
+.hero-desc {
+  max-width:380px;
+  font-size:.78rem; font-weight:200; line-height:1.9;
+  color:var(--muted); letter-spacing:.06em;
+}
+.hero-cta { display:flex; flex-direction:column; align-items:flex-end; gap:1.2rem; }
+.btn-gold {
+  display:inline-flex; align-items:center; gap:.8rem;
+  padding:.85rem 2.2rem;
+  background:var(--gold);
+  color:#000;
+  font-family:var(--sans); font-size:.65rem; font-weight:400;
+  letter-spacing:.2em; text-transform:uppercase; text-decoration:none;
+  transition:background .3s, transform .3s, box-shadow .3s;
+}
+.btn-gold:hover { background:var(--gold2); transform:translateY(-2px); box-shadow:0 12px 40px rgba(201,168,76,.25); }
+.btn-outline {
+  display:inline-flex; align-items:center; gap:.8rem;
+  padding:.85rem 2.2rem;
+  border:1px solid rgba(201,168,76,.4);
+  color:var(--gold);
+  font-family:var(--sans); font-size:.65rem; font-weight:200;
+  letter-spacing:.2em; text-transform:uppercase; text-decoration:none;
+  transition:border-color .3s, background .3s;
+}
+.btn-outline:hover { border-color:var(--gold); background:rgba(201,168,76,.05); }
+
+.hero-counter {
+  position:absolute; right:5rem; top:50%;
+  transform:translateY(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  opacity:0; animation:fadeIn .9s 1.2s forwards;
+}
+.counter-num {
+  font-family:var(--serif); font-size:5rem; font-weight:300;
+  color:var(--faint); line-height:1; writing-mode:vertical-rl;
+  letter-spacing:.2em;
+}
+
+@keyframes riseIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:.9rem 0;
+  background:var(--dark);
+  overflow:hidden;
+}
+.marquee-track {
+  display:flex; gap:0; white-space:nowrap;
+  animation:marquee 28s linear infinite;
+}
+.marquee-item {
+  display:flex; align-items:center; gap:2rem;
+  padding:0 2rem;
+  font-size:.6rem; font-weight:200; letter-spacing:.25em; text-transform:uppercase;
+  color:var(--muted);
+}
+.marquee-sep { color:var(--gold); font-size:.5rem; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTIONS ── */
+.section { padding:8rem 5rem; }
+.section-alt { background:var(--dark); }
+
+.label-row { display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }
+.section-label {
+  font-size:.6rem; font-weight:200; letter-spacing:.3em;
+  text-transform:uppercase; color:var(--gold);
+}
+.section-num { font-family:var(--serif); font-size:.9rem; color:var(--muted); font-weight:300; }
+.section-title {
+  font-family:var(--serif); font-size:clamp(2.5rem,5vw,4.5rem);
+  font-weight:300; letter-spacing:-.01em; line-height:1.05;
+  margin-bottom:4rem;
+}
+.section-title em { font-style:italic; color:var(--gold); }
+
+/* ── ABOUT ── */
+.about-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:6rem;
+  align-items:center;
+}
+.about-text p {
+  font-size:.82rem; font-weight:200; line-height:2;
+  color:var(--muted); margin-bottom:1.5rem; letter-spacing:.05em;
+}
+.about-text p strong { color:var(--cream); font-weight:400; }
+.about-stats {
+  display:grid; grid-template-columns:1fr 1fr; gap:2px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.astat {
+  background:var(--card); padding:2.5rem;
+  display:flex; flex-direction:column; gap:.5rem;
+}
+.astat-n {
+  font-family:var(--serif); font-size:3.5rem; font-weight:300;
+  color:var(--gold); line-height:1;
+}
+.astat-l { font-size:.62rem; font-weight:200; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+
+/* ── PROJECTS ── */
+.projects-list { display:flex; flex-direction:column; gap:2px; }
+.project {
+  background:var(--card);
+  display:grid; grid-template-columns:80px 1fr auto;
+  align-items:center; gap:3rem;
+  padding:2.5rem 3rem;
+  border:1px solid transparent;
+  transition:border-color .3s, background .3s, padding-left .3s;
+  position:relative; overflow:hidden;
+}
+.project::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background:var(--gold);
+  transform:scaleY(0); transform-origin:top;
+  transition:transform .4s ease;
+}
+.project:hover { border-color:var(--border); padding-left:3.5rem; }
+.project:hover::before { transform:scaleY(1); }
+.proj-num {
+  font-family:var(--serif); font-size:2rem; font-weight:300;
+  color:var(--faint); line-height:1;
+}
+.proj-body { flex:1; }
+.proj-category {
+  font-size:.58rem; font-weight:200; letter-spacing:.25em;
+  text-transform:uppercase; color:var(--gold);
+  margin-bottom:.5rem;
+}
+.proj-name {
+  font-family:var(--serif); font-size:1.6rem; font-weight:300;
+  letter-spacing:-.01em; margin-bottom:.6rem;
+  transition:color .3s;
+}
+.project:hover .proj-name { color:var(--gold2); }
+.proj-desc {
+  font-size:.75rem; font-weight:200; line-height:1.8;
+  color:var(--muted); max-width:520px;
+}
+.proj-tags {
+  display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.8rem;
+}
+.proj-tag {
+  font-size:.55rem; letter-spacing:.15em; text-transform:uppercase;
+  padding:.2rem .7rem; border:1px solid var(--border); color:var(--muted);
+}
+.proj-arrow {
+  font-size:1.4rem; color:var(--muted);
+  transition:transform .3s, color .3s;
+  align-self:flex-start;
+}
+.project:hover .proj-arrow { transform:translate(6px,-6px); color:var(--gold); }
+
+/* ── SERVICES ── */
+.services-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.svc {
+  background:var(--card); padding:3rem;
+  position:relative; overflow:hidden;
+  transition:background .3s;
+}
+.svc:hover { background:#161616; }
+.svc-icon {
+  font-family:var(--serif); font-size:3rem; font-weight:300;
+  color:var(--gold); line-height:1; margin-bottom:1.5rem;
+  opacity:.7;
+}
+.svc-name {
+  font-family:var(--serif); font-size:1.3rem; font-weight:300;
+  margin-bottom:.75rem; letter-spacing:-.01em;
+}
+.svc-desc {
+  font-size:.73rem; font-weight:200; line-height:1.8;
+  color:var(--muted);
+}
+.svc-line {
+  position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--gold), transparent);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .4s;
+}
+.svc:hover .svc-line { transform:scaleX(1); }
+
+/* ── PROCESS ── */
+.process-steps {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:0; background:var(--border); border:1px solid var(--border);
+}
+.step {
+  background:var(--dark); padding:3rem 2.5rem;
+  position:relative;
+}
+.step::after {
+  content:'→';
+  position:absolute; right:-1rem; top:50%; transform:translateY(-50%);
+  color:var(--gold); font-size:1rem; z-index:1;
+}
+.step:last-child::after { display:none; }
+.step-num {
+  font-family:var(--serif); font-size:3.5rem; font-weight:300;
+  color:var(--faint); line-height:1; margin-bottom:1.2rem;
+}
+.step-title {
+  font-size:.7rem; font-weight:400; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--cream);
+  margin-bottom:.6rem;
+}
+.step-desc {
+  font-size:.72rem; font-weight:200; line-height:1.8; color:var(--muted);
+}
+
+/* ── STACK ── */
+.stack-grid {
+  display:grid; grid-template-columns:repeat(6,1fr); gap:1px;
+  background:var(--border); border:1px solid var(--border);
+}
+.stack-cell {
+  background:var(--card); padding:2rem 1.5rem;
+  display:flex; flex-direction:column; align-items:center; gap:.8rem;
+  transition:background .3s;
+}
+.stack-cell:hover { background:#161616; }
+.stack-icon { font-size:1.8rem; }
+.stack-name {
+  font-size:.58rem; font-weight:200; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--muted); text-align:center;
+}
+.stack-level {
+  width:100%; height:2px; background:var(--border); border-radius:1px;
+}
+.stack-fill {
+  height:100%; background:var(--gold); border-radius:1px;
+  transition:width .6s ease;
+}
+
+/* ── TESTIMONIALS ── */
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--border); border:1px solid var(--border); }
+.testi {
+  background:var(--card); padding:3rem;
+  display:flex; flex-direction:column; justify-content:space-between; gap:2rem;
+}
+.testi-stars { color:var(--gold); font-size:.9rem; letter-spacing:.2em; }
+.testi-text {
+  font-family:var(--serif); font-size:1.05rem; font-weight:300;
+  font-style:italic; line-height:1.7; color:var(--cream); flex:1;
+}
+.testi-author { display:flex; flex-direction:column; gap:.25rem; }
+.testi-name { font-size:.7rem; font-weight:400; letter-spacing:.15em; text-transform:uppercase; color:var(--cream); }
+.testi-role { font-size:.62rem; font-weight:200; letter-spacing:.1em; color:var(--muted); }
+
+/* ── CTA ── */
+.cta-section {
+  background:var(--black);
+  border-top:1px solid var(--border);
+  text-align:center;
+  padding:10rem 5rem;
+  position:relative; overflow:hidden;
+}
+.cta-bg {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(201,168,76,.05) 0%, transparent 65%);
+}
+.cta-ornament {
+  font-family:var(--serif); font-size:12rem; font-weight:300;
+  color:var(--faint); line-height:1;
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  letter-spacing:-.05em; pointer-events:none;
+  white-space:nowrap;
+}
+.cta-label { font-size:.6rem; font-weight:200; letter-spacing:.35em; text-transform:uppercase; color:var(--gold); margin-bottom:2rem; position:relative; }
+.cta-title {
+  font-family:var(--serif); font-size:clamp(3.5rem,8vw,7rem);
+  font-weight:300; line-height:.95; letter-spacing:-.02em;
+  margin-bottom:2.5rem; position:relative;
+}
+.cta-title em { font-style:italic; color:var(--gold); }
+.cta-sub {
+  font-size:.8rem; font-weight:200; line-height:1.8;
+  color:var(--muted); max-width:420px; margin:0 auto 3.5rem;
+  letter-spacing:.06em; position:relative;
+}
+.cta-actions { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; position:relative; }
+
+/* ── FOOTER ── */
+footer {
+  background:var(--dark); border-top:1px solid var(--border);
+  padding:3rem 5rem;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-logo { font-family:var(--serif); font-size:1.2rem; font-weight:300; letter-spacing:.1em; }
+.footer-logo em { color:var(--gold); font-style:normal; }
+.footer-mid { font-size:.6rem; font-weight:200; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); text-align:center; }
+.footer-right { font-size:.6rem; font-weight:200; letter-spacing:.1em; color:var(--muted); text-align:right; }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav { padding:1.5rem 1.8rem; }
+  .nav-links,.nav-badge,.hero-counter { display:none; }
+  .hero { padding:0 1.8rem 5rem; }
+  .section { padding:5rem 1.8rem; }
+  .about-grid { grid-template-columns:1fr; gap:3rem; }
+  .project { grid-template-columns:50px 1fr; }
+  .proj-arrow { display:none; }
+  .services-grid { grid-template-columns:1fr; }
+  .process-steps { grid-template-columns:1fr 1fr; }
+  .stack-grid { grid-template-columns:repeat(3,1fr); }
+  .testi-grid { grid-template-columns:1fr; }
+  .cta-section { padding:6rem 1.8rem; }
+  .cta-ornament { font-size:5rem; }
+  footer { flex-direction:column; gap:1rem; text-align:center; padding:2rem 1.8rem; }
+  .astat-n { font-size:2.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Jorge <em>Alejandro</em></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-badge"><div class="dot-live"></div>Available Now</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+      <line x1="0" y1="900" x2="700" y2="0" stroke="rgba(201,168,76,0.15)" stroke-width="1"/>
+      <line x1="200" y1="900" x2="900" y2="0" stroke="rgba(201,168,76,0.08)" stroke-width="1"/>
+      <line x1="1400" y1="0" x2="600" y2="900" stroke="rgba(201,168,76,0.1)" stroke-width="1"/>
+      <circle cx="700" cy="450" r="300" fill="none" stroke="rgba(201,168,76,0.05)" stroke-width="1"/>
+      <circle cx="700" cy="450" r="500" fill="none" stroke="rgba(201,168,76,0.03)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="hero-eyebrow">
+    <div class="rule-gold"></div>
+    <span>Full Stack Developer &nbsp;·&nbsp; React · Node.js · TypeScript</span>
+  </div>
+
+  <h1 class="hero-h1">
+    <div>Crafting</div>
+    <div class="italic">digital</div>
+    <div class="light">excellence.</div>
+  </h1>
+
+  <div class="hero-sub-row">
+    <p class="hero-desc">
+      I build web applications that combine technical precision with elegant execution — from scalable APIs to pixel-perfect interfaces. Every project is a commitment to quality.
+    </p>
+    <div class="hero-cta">
+      <a href="#work" class="btn-gold">View My Work ↗</a>
+      <a href="#contact" class="btn-outline">Start a Project</a>
+    </div>
+  </div>
+
+  <div class="hero-counter">
+    <div class="counter-num">05+</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">React <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Node.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">TypeScript <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">REST APIs <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">PostgreSQL <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">MongoDB <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Next.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Express.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">AWS <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Docker <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Tailwind <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Git <span class="marquee-sep">◆</span></div>
+    <!-- dup -->
+    <div class="marquee-item">React <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Node.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">TypeScript <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">REST APIs <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">PostgreSQL <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">MongoDB <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Next.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Express.js <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">AWS <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Docker <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Tailwind <span class="marquee-sep">◆</span></div>
+    <div class="marquee-item">Git <span class="marquee-sep">◆</span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section section-alt" id="about">
+  <div class="label-row reveal">
+    <span class="section-num">01</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">About</span>
+  </div>
+  <h2 class="section-title reveal">The developer <br>behind the <em>code.</em></h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm <strong>Jorge Alejandro</strong>, a Full Stack Developer with over 5 years of experience designing and building web applications that solve real problems — and look exceptional doing it.</p>
+      <p>My approach combines <strong>clean architecture</strong> with a deep respect for the end user. I work across the full stack: from database design and API development to polished, responsive front-end interfaces.</p>
+      <p>I specialize in <strong>React, Node.js, and TypeScript</strong> — a combination that allows me to deliver fast, type-safe, and maintainable applications. Whether you need an MVP in two weeks or a production-grade SaaS, I bring the same attention to quality.</p>
+      <br>
+      <div class="rule-gold"></div>
+    </div>
+    <div class="about-stats reveal">
+      <div class="astat">
+        <div class="astat-n">5+</div>
+        <div class="astat-l">Years Experience</div>
+      </div>
+      <div class="astat">
+        <div class="astat-n">40+</div>
+        <div class="astat-l">Projects Delivered</div>
+      </div>
+      <div class="astat">
+        <div class="astat-n">30+</div>
+        <div class="astat-l">Happy Clients</div>
+      </div>
+      <div class="astat">
+        <div class="astat-n">100%</div>
+        <div class="astat-l">On-Time Delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="work">
+  <div class="label-row reveal">
+    <span class="section-num">02</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">Selected Work</span>
+  </div>
+  <h2 class="section-title reveal">Projects that <em>define</em><br>the standard.</h2>
+
+  <div class="projects-list">
+
+    <div class="project reveal">
+      <div class="proj-num">01</div>
+      <div class="proj-body">
+        <div class="proj-category">SaaS Platform</div>
+        <div class="proj-name">TaskMind — Team Collaboration Suite</div>
+        <div class="proj-desc">A real-time project management platform serving remote teams. Features Kanban boards, live presence indicators, automated reports, and role-based permissions. Scaled to 200+ concurrent users without performance degradation.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">Next.js</span><span class="proj-tag">TypeScript</span><span class="proj-tag">Node.js</span><span class="proj-tag">PostgreSQL</span><span class="proj-tag">Socket.io</span><span class="proj-tag">Redis</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project reveal">
+      <div class="proj-num">02</div>
+      <div class="proj-body">
+        <div class="proj-category">E-Commerce</div>
+        <div class="proj-name">ShopFlow — High-Volume Online Store</div>
+        <div class="proj-desc">Full-featured e-commerce platform processing 10,000+ daily transactions. Custom checkout flow, real-time inventory sync, Stripe Connect for multi-vendor payouts, and a merchant analytics dashboard.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">React</span><span class="proj-tag">Node.js</span><span class="proj-tag">MongoDB</span><span class="proj-tag">Stripe</span><span class="proj-tag">AWS S3</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project reveal">
+      <div class="proj-num">03</div>
+      <div class="proj-body">
+        <div class="proj-category">FinTech</div>
+        <div class="proj-name">FinTrack — Personal Finance Dashboard</div>
+        <div class="proj-desc">Automated finance tracker with bank API integration, AI-powered expense categorization, and predictive budgeting. Built with end-to-end encryption and GDPR-compliant data handling.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">React</span><span class="proj-tag">TypeScript</span><span class="proj-tag">Express.js</span><span class="proj-tag">PostgreSQL</span><span class="proj-tag">JWT</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project reveal">
+      <div class="proj-num">04</div>
+      <div class="proj-body">
+        <div class="proj-category">Healthcare API</div>
+        <div class="proj-name">MedConnect — Clinical Booking System</div>
+        <div class="proj-desc">HIPAA-compliant REST API serving 3 medical clinics. Handles appointment scheduling, doctor availability, automated SMS reminders via Twilio, and a patient-facing portal — all with zero downtime SLA.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">Node.js</span><span class="proj-tag">REST API</span><span class="proj-tag">PostgreSQL</span><span class="proj-tag">Twilio</span><span class="proj-tag">Docker</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+    <div class="project reveal">
+      <div class="proj-num">05</div>
+      <div class="proj-body">
+        <div class="proj-category">EdTech</div>
+        <div class="proj-name">EduLearn — Online Learning Platform</div>
+        <div class="proj-desc">Video streaming platform with adaptive quizzes, progress analytics, and automated PDF certificate generation. Onboarded 500 students within the first two weeks of launch.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">React</span><span class="proj-tag">Node.js</span><span class="proj-tag">MongoDB</span><span class="proj-tag">AWS CloudFront</span><span class="proj-tag">FFmpeg</span>
+        </div>
+      </div>
+      <div class="proj-arrow">↗</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section section-alt" id="services">
+  <div class="label-row reveal">
+    <span class="section-num">03</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">Services</span>
+  </div>
+  <h2 class="section-title reveal">What I can <em>build</em><br>for you.</h2>
+  <div class="services-grid">
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">Full Stack Web Apps</div>
+      <div class="svc-desc">Complete applications built end-to-end — database schema, backend logic, REST API, and a polished React frontend. Delivered clean, documented, and production-ready.</div>
+      <div class="svc-line"></div>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">REST API Development</div>
+      <div class="svc-desc">Scalable, secure APIs with full documentation, JWT authentication, rate limiting, and test coverage. Built to integrate seamlessly with any frontend or mobile app.</div>
+      <div class="svc-line"></div>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">E-Commerce Platforms</div>
+      <div class="svc-desc">Custom online stores with Stripe or PayPal integration, inventory systems, order management, and merchant dashboards — built to scale from day one.</div>
+      <div class="svc-line"></div>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">SaaS MVP Development</div>
+      <div class="svc-desc">Turn your idea into a working product fast. I scope, build, and launch your minimum viable product with multi-tenancy, billing, and auth already in place.</div>
+      <div class="svc-line"></div>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">Database Architecture</div>
+      <div class="svc-desc">PostgreSQL and MongoDB design and optimization — efficient schemas, indexing strategy, migrations, and query performance tuning for data-heavy applications.</div>
+      <div class="svc-line"></div>
+    </div>
+    <div class="svc reveal">
+      <div class="svc-icon">⬡</div>
+      <div class="svc-name">Code Audit & Optimization</div>
+      <div class="svc-desc">Review and refactor existing codebases for performance, security, and maintainability. Faster load times, lower server costs, fewer bugs — measurable results.</div>
+      <div class="svc-line"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section">
+  <div class="label-row reveal">
+    <span class="section-num">04</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">Process</span>
+  </div>
+  <h2 class="section-title reveal">How I <em>work.</em></h2>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Discovery</div>
+      <div class="step-desc">I learn your goals, constraints, and users. Clear requirements prevent expensive mistakes later.</div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-title">Architecture</div>
+      <div class="step-desc">I design the technical blueprint — stack selection, database schema, API structure, and component hierarchy.</div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-title">Development</div>
+      <div class="step-desc">Iterative builds with regular check-ins. You see progress weekly, not just at the end.</div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div class="step-title">Delivery</div>
+      <div class="step-desc">Tested, documented, and deployed. I hand over clean code with full context so you own it completely.</div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="section section-alt">
+  <div class="label-row reveal">
+    <span class="section-num">05</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">Tech Stack</span>
+  </div>
+  <h2 class="section-title reveal">Tools of the <em>craft.</em></h2>
+  <div class="stack-grid">
+    <div class="stack-cell reveal"><div class="stack-icon">⚛</div><div class="stack-name">React</div><div class="stack-level"><div class="stack-fill" style="width:95%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🟩</div><div class="stack-name">Node.js</div><div class="stack-level"><div class="stack-fill" style="width:93%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🔷</div><div class="stack-name">TypeScript</div><div class="stack-level"><div class="stack-fill" style="width:90%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">▲</div><div class="stack-name">Next.js</div><div class="stack-level"><div class="stack-fill" style="width:88%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🐘</div><div class="stack-name">PostgreSQL</div><div class="stack-level"><div class="stack-fill" style="width:85%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🍃</div><div class="stack-name">MongoDB</div><div class="stack-level"><div class="stack-fill" style="width:85%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🐳</div><div class="stack-name">Docker</div><div class="stack-level"><div class="stack-fill" style="width:78%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">☁</div><div class="stack-name">AWS</div><div class="stack-level"><div class="stack-fill" style="width:75%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🌊</div><div class="stack-name">Tailwind</div><div class="stack-level"><div class="stack-fill" style="width:92%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">⚡</div><div class="stack-name">Express</div><div class="stack-level"><div class="stack-fill" style="width:92%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🔴</div><div class="stack-name">Redis</div><div class="stack-level"><div class="stack-fill" style="width:72%"></div></div></div>
+    <div class="stack-cell reveal"><div class="stack-icon">🐙</div><div class="stack-name">Git</div><div class="stack-level"><div class="stack-fill" style="width:96%"></div></div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="label-row reveal">
+    <span class="section-num">06</span>
+    <div class="rule-gold"></div>
+    <span class="section-label">Testimonials</span>
+  </div>
+  <h2 class="section-title reveal">What clients <em>say.</em></h2>
+  <div class="testi-grid">
+    <div class="testi reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Jorge delivered a production-ready API in under two weeks. The code was clean, well-documented, and exceeded our technical requirements. Truly a professional."</div>
+      <div class="testi-author">
+        <div class="testi-name">Michael R.</div>
+        <div class="testi-role">CTO, HealthTech Startup — USA</div>
+      </div>
+    </div>
+    <div class="testi reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Our e-commerce conversion rate jumped 34% after Jorge rebuilt our checkout flow. He understood the business goal, not just the technical task."</div>
+      <div class="testi-author">
+        <div class="testi-name">Sarah L.</div>
+        <div class="testi-role">Founder, Online Retail Brand — UK</div>
+      </div>
+    </div>
+    <div class="testi reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"We hired Jorge to build our SaaS MVP from scratch. He delivered in 3 weeks, communicated daily, and the codebase was clean enough for our in-house team to continue."</div>
+      <div class="testi-author">
+        <div class="testi-name">Carlos M.</div>
+        <div class="testi-role">Co-Founder, B2B SaaS — Canada</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-bg"></div>
+  <div class="cta-ornament">JA</div>
+  <div class="cta-label reveal">Open for Projects</div>
+  <h2 class="cta-title reveal">Let's build<br>something <em>remarkable.</em></h2>
+  <p class="cta-sub reveal">I'm currently accepting new clients. If you have a project that deserves quality, let's talk.</p>
+  <div class="cta-actions reveal">
+    <a href="https://fiverr.com" class="btn-gold">Hire Me on Fiverr ↗</a>
+    <a href="mailto:hello@example.com" class="btn-outline">Send a Message</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Jorge <em>Alejandro</em></div>
+  <div class="footer-mid">Full Stack Developer &nbsp;·&nbsp; React · Node.js · TypeScript</div>
+  <div class="footer-right">© 2025 All rights reserved<br><span style="color:var(--gold)">Available for work</span></div>
+</footer>
+
+<script>
+/* Cursor */
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function loop(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  curR.style.left=rx+'px'; curR.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+
+/* Nav scroll */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY>60);
+});
+
+/* Scroll reveal */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); }});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
